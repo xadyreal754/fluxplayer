@@ -1,0 +1,31 @@
+name: flux_player
+description: FluxPlayer — Material 3 music player
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  just_audio: ^0.9.40
+  just_audio_background: ^0.0.1-beta.13
+  audio_session: ^0.1.21
+  on_audio_query_forked: ^2.2.2
+  permission_handler: ^11.3.1
+  shared_preferences: ^2.3.2
+  provider: ^6.1.2
+  dynamic_color: ^1.7.0
+  file_picker: ^8.1.2
+  image_picker: ^1.1.2
+  path_provider: ^2.1.4
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.1
+
+
+flutter:
+  uses-material-design: true

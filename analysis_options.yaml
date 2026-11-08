@@ -1,0 +1,10 @@
+analyzer:
+  errors:
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+linter:
+  rules:
+    - prefer_const_constructors
+    - avoid_print

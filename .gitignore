@@ -1,0 +1,21 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+build/
+.metadata
+
+# Android-платформа создаётся в CI командой `flutter create`
+# (все наши изменения лежат в android_overlay/)
+android/
+
+# Генерируется в CI из файлов assets/icon
+flutter_launcher_icons.yaml
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store

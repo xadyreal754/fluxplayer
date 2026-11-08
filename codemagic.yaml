@@ -1,0 +1,83 @@
+# FluxPlayer — сборка Android APK
+# Папка android/ в репозитории не хранится: CI создаёт её сам,
+# а все наши правки лежат в android_overlay/ и assets/icon/.
+
+workflows:
+  fluxplayer-android:
+    name: FluxPlayer Android APK
+    instance_type: linux_x2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+      java: 17
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.gradle/caches
+
+    scripts:
+      # ---------- 1. Платформа и манифест ----------
+      - name: Создать Android-платформу
+        script: |
+          flutter create --org com.xadyreal --project-name flux_player --platforms=android .
+          rm -rf test   # шаблонный тест ссылается на несуществующий MyApp
+
+      - name: Применить манифест (разрешения, фоновый сервис, уведомление)
+        script: cp android_overlay/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+
+      - name: Поставить minSdk 23
+        script: |
+          f=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -1)
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' "$f"
+          grep -n "minSdk" "$f"
+
+      # ---------- 2. Зависимости ----------
+      - name: Зависимости
+        script: flutter pub get
+
+      # ---------- 3. Иконки (необязательно, см. assets/icon/README.txt) ----------
+      - name: Иконка уведомления
+        script: |
+          mkdir -p android/app/src/main/res/drawable
+          if [ -f assets/icon/notification.png ]; then
+            cp assets/icon/notification.png android/app/src/main/res/drawable/ic_notification.png
+            echo "Своя иконка уведомления"
+          else
+            cp android_overlay/res/ic_notification.xml android/app/src/main/res/drawable/ic_notification.xml
+            echo "Стандартная иконка уведомления"
+          fi
+
+      - name: Иконка приложения (обычная + адаптивная)
+        script: |
+          I=assets/icon/icon.png
+          FG=assets/icon/icon_foreground.png
+          BG=assets/icon/icon_background.png
+          MONO=assets/icon/icon_monochrome.png
+          if [ -f "$I" ] || [ -f "$FG" ]; then
+            {
+              echo "flutter_launcher_icons:"
+              echo "  android: true"
+              echo "  ios: false"
+              echo "  min_sdk_android: 23"
+              if [ -f "$I" ]; then echo "  image_path: \"$I\""; else echo "  image_path: \"$FG\""; fi
+              if [ -f "$FG" ]; then
+                echo "  adaptive_icon_foreground: \"$FG\""
+                if [ -f "$BG" ]; then echo "  adaptive_icon_background: \"$BG\""; else echo "  adaptive_icon_background: \"#1B1B1D\""; fi
+                if [ -f "$MONO" ]; then echo "  adaptive_icon_monochrome: \"$MONO\""; fi
+              fi
+            } > flutter_launcher_icons.yaml
+            cat flutter_launcher_icons.yaml
+            dart run flutter_launcher_icons
+          else
+            echo "Иконок в assets/icon нет — стандартная иконка Flutter"
+          fi
+
+      # ---------- 4. Проверка и сборка ----------
+      - name: Анализ кода (ошибки видно в логе, сборку не блокирует)
+        script: flutter analyze || true
+
+      - name: Сборка APK
+        script: flutter build apk --release --build-number=$BUILD_NUMBER
+
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
