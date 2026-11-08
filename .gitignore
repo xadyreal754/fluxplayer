@@ -7,14 +7,13 @@
 build/
 .metadata
 
-# Android-платформа создаётся в CI командой `flutter create`
-# (все наши изменения лежат в android_overlay/)
+
 android/
 
-# Генерируется в CI из файлов assets/icon
+
 flutter_launcher_icons.yaml
 
-# IDE
+
 .idea/
 .vscode/
 *.iml

@@ -22,11 +22,24 @@ workflows:
           flutter create --org com.xadyreal --project-name flux_player --platforms=android .
           rm -rf test   # шаблонный тест ссылается на несуществующий MyApp
 
-      - name: Поставить minSdk 23
+      - name: Настройка Android SDK (minSdk 23, compileSdk/targetSdk 36)
         script: |
-          f=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -1)
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' "$f"
-          grep -n "minSdk" "$f"
+          f="android/app/build.gradle.kts"
+          
+          # 1. Меняем minSdk на 23, а compileSdk и targetSdk на 36
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' "$f"
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' "$f"
+          sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 36/' "$f"
+          
+          # 2. Вставляем в корневой build.gradle.kts скрипт для принудительного обновления плагинов (вроде file_picker)
+          root_f="android/build.gradle.kts"
+          echo -e "\nsubprojects {\n    afterEvaluate {\n        if (extensions.findByName(\"android\") != null) {\n            configure<com.android.build.gradle.BaseExtension> {\n                compileSdkVersion(36)\n            }\n        }\n    }\n}" >> "$root_f"
+          
+          # Проверяем в логах, что всё применилось
+          echo "=== Проверка app/build.gradle.kts ==="
+          grep -E "Sdk" "$f"
+          echo "=== Проверка корневого build.gradle.kts ==="
+          tail -n 12 "$root_f"
 
       # ---------- 2. Зависимости ----------
       - name: Зависимости
