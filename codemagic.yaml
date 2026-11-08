@@ -22,9 +22,6 @@ workflows:
           flutter create --org com.xadyreal --project-name flux_player --platforms=android .
           rm -rf test   # шаблонный тест ссылается на несуществующий MyApp
 
-      - name: Применить манифест (разрешения, фоновый сервис, уведомление)
-        script: cp android_overlay/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-
       - name: Поставить minSdk 23
         script: |
           f=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -1)
