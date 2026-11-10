@@ -112,6 +112,9 @@ workflows:
                       extensions.findByName("android")?.let { ext ->
                           val android = ext as com.android.build.gradle.BaseExtension
                           android.compileSdkVersion(36)
+                          // Java = Kotlin = 17 (иначе старые плагины падают на «Inconsistent JVM Target»)
+                          android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+                          android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
                           if (android.namespace == null) {
                               val manifest = file("src/main/AndroidManifest.xml")
                               val pkg = if (manifest.exists())
