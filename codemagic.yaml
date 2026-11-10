@@ -22,24 +22,45 @@ workflows:
           flutter create --org com.xadyreal --project-name flux_player --platforms=android .
           rm -rf test   # шаблонный тест ссылается на несуществующий MyApp
 
+      - name: Применить манифест (разрешения, фоновый сервис, уведомление)
+        script: cp android_overlay/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+
       - name: Настройка Android SDK (minSdk 23, compileSdk/targetSdk 36)
         script: |
           f="android/app/build.gradle.kts"
-          
-          # 1. Меняем minSdk на 23, а compileSdk и targetSdk на 36
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' "$f"
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' "$f"
           sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 36/' "$f"
-          
-          # 2. Вставляем в корневой build.gradle.kts скрипт для принудительного обновления плагинов (вроде file_picker)
-          root_f="android/build.gradle.kts"
-          echo -e "\nsubprojects {\n    afterEvaluate {\n        if (extensions.findByName(\"android\") != null) {\n            configure<com.android.build.gradle.BaseExtension> {\n                compileSdkVersion(36)\n            }\n        }\n    }\n}" >> "$root_f"
-          
-          # Проверяем в логах, что всё применилось
-          echo "=== Проверка app/build.gradle.kts ==="
+
+          # Старые плагины (on_audio_query_android и др.): поднимаем compileSdk
+          # и подставляем namespace, если его нет. Модуль :app пропускаем —
+          # он уже вычислен к этому моменту (afterEvaluate на нём падает).
+          cat >> android/build.gradle.kts <<'GRADLE'
+
+          subprojects {
+              if (name != "app") {
+                  val fixAndroid: () -> Unit = {
+                      extensions.findByName("android")?.let { ext ->
+                          val android = ext as com.android.build.gradle.BaseExtension
+                          android.compileSdkVersion(36)
+                          if (android.namespace == null) {
+                              val manifest = file("src/main/AndroidManifest.xml")
+                              val pkg = if (manifest.exists())
+                                  Regex("package=\"([^\"]+)\"").find(manifest.readText())?.groupValues?.get(1)
+                              else null
+                              android.namespace = pkg ?: group.toString()
+                          }
+                      }
+                  }
+                  if (state.executed) fixAndroid() else afterEvaluate { fixAndroid() }
+              }
+          }
+          GRADLE
+
+          echo "=== app/build.gradle.kts ==="
           grep -E "Sdk" "$f"
-          echo "=== Проверка корневого build.gradle.kts ==="
-          tail -n 12 "$root_f"
+          echo "=== android/build.gradle.kts (конец) ==="
+          tail -n 25 android/build.gradle.kts
 
       # ---------- 2. Зависимости ----------
       - name: Зависимости

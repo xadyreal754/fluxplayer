@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/widgets.dart';
-import 'package:on_audio_query_forked/on_audio_query.dart';
+import 'package:on_audio_query/on_audio_query.dart';
 import '../models/track.dart';
 
 /// Кэш обложек: пользовательская → из MediaStore.
