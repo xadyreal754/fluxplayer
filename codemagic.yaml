@@ -107,6 +107,8 @@ workflows:
           cat >> android/build.gradle.kts <<'GRADLE'
 
           subprojects {
+              // Android Lint падает на плагинах (NoSuchMethodError под JDK 17), для APK он не нужен
+              tasks.matching { it.name.startsWith("lint") }.configureEach { enabled = false }
               if (name != "app") {
                   val fixAndroid: () -> Unit = {
                       extensions.findByName("android")?.let { ext ->
@@ -147,6 +149,10 @@ workflows:
                       isMinifyEnabled = false
                       isShrinkResources = false
                   }
+              }
+              lint {
+                  checkReleaseBuilds = false
+                  abortOnError = false
               }
           }
           APPGRADLE
