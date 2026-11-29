@@ -129,6 +129,28 @@ workflows:
           }
           GRADLE
 
+          # Иконка уведомления вызывается по имени строкой, R8 считает её «неиспользуемой»
+          # и вырезает из release-сборки -> уведомление не появляется или приложение падает.
+          mkdir -p android/app/src/main/res/raw
+          cat > android/app/src/main/res/raw/keep.xml <<'KEEP'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources xmlns:tools="http://schemas.android.com/tools"
+              tools:keep="@drawable/ic_notification,@mipmap/ic_launcher*" />
+          KEEP
+
+          # Без сжатия кода/ресурсов: стабильнее для плагинов, работающих через рефлексию
+          cat >> android/app/build.gradle.kts <<'APPGRADLE'
+
+          android {
+              buildTypes {
+                  getByName("release") {
+                      isMinifyEnabled = false
+                      isShrinkResources = false
+                  }
+              }
+          }
+          APPGRADLE
+
           echo "=== app/build.gradle.kts ==="
           grep -E "Sdk" "$f"
           echo "=== android/build.gradle.kts (конец) ==="
