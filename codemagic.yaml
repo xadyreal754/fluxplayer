@@ -8,6 +8,8 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 30
     environment:
+      android_signing:
+        - fluxplayer_keystore   # имя keystore в Codemagic (Code signing identities)
       flutter: stable
       java: 17
     cache:
@@ -94,6 +96,20 @@ workflows:
           MANIFEST
           echo "Манифест записан"
 
+      - name: Подпись релиза (постоянный ключ)
+        script: |
+          if [ -n "$CM_KEYSTORE_PATH" ]; then
+            cat > android/key.properties <<KEYPROPS
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=$CM_KEYSTORE_PATH
+          KEYPROPS
+            echo "Постоянный ключ подключён"
+          else
+            echo "Keystore не найден — подпись debug-ключом"
+          fi
+
       - name: Настройка Android SDK (minSdk 23, compileSdk/targetSdk 36)
         script: |
           f="android/app/build.gradle.kts"
@@ -144,8 +160,23 @@ workflows:
           cat >> android/app/build.gradle.kts <<'APPGRADLE'
 
           android {
+              signingConfigs {
+                  create("release") {
+                      val keyFile = rootProject.file("key.properties")
+                      if (keyFile.exists()) {
+                          val props = java.util.Properties()
+                          props.load(java.io.FileInputStream(keyFile))
+                          keyAlias = props["keyAlias"] as String
+                          keyPassword = props["keyPassword"] as String
+                          storeFile = file(props["storeFile"] as String)
+                          storePassword = props["storePassword"] as String
+                      }
+                  }
+              }
               buildTypes {
                   getByName("release") {
+                      signingConfig = if (rootProject.file("key.properties").exists())
+                          signingConfigs.getByName("release") else signingConfigs.getByName("debug")
                       isMinifyEnabled = false
                       isShrinkResources = false
                   }

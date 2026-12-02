@@ -10,6 +10,7 @@ enum InterruptionMode { none, pause, duck }
 class SettingsController extends ChangeNotifier {
   SettingsController(this._p) {
     darkMode = _p.getBool('darkMode') ?? true;
+    amoled = _p.getBool('amoled') ?? false;
     dynamicColor = _p.getBool('dynamicColor') ?? false;
     coverAccent = _p.getBool('coverAccent') ?? true;
     showNext = _p.getBool('showNext') ?? false;
@@ -26,7 +27,7 @@ class SettingsController extends ChangeNotifier {
   }
 
   final SharedPreferences _p;
-  late bool darkMode, dynamicColor, coverAccent, showNext, crossfade, resumeLast, playlistGrid;
+  late bool darkMode, amoled, dynamicColor, coverAccent, showNext, crossfade, resumeLast, playlistGrid;
   late SliderStyle sliderStyle;
   late CoverShape playerCover, miniCover;
   late InterruptionMode interruption;
@@ -48,7 +49,17 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setDark(bool v) { darkMode = v; _b('darkMode', v); }
+  /// 0 — светлая, 1 — тёмная, 2 — AMOLED
+  int get themeIndex => !darkMode ? 0 : (amoled ? 2 : 1);
+
+  void setThemeIndex(int i) {
+    darkMode = i >= 1;
+    amoled = i == 2;
+    _p.setBool('darkMode', darkMode);
+    _p.setBool('amoled', amoled);
+    notifyListeners();
+  }
+
   void setDynamic(bool v) { dynamicColor = v; _b('dynamicColor', v); }
   void setCoverAccent(bool v) { coverAccent = v; _b('coverAccent', v); }
   void setShowNext(bool v) { showNext = v; _b('showNext', v); }

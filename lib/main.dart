@@ -38,6 +38,9 @@ Future<void> main() async {
   final stats = StatsController(prefs);
   final player = PlayerController(prefs, settings, library, stats);
 
+  // Трек дня: статистика узнаёт, какой трек играет в момент засчитывания прослушивания
+  stats.currentTrackId = () => player.current?.id;
+
   // ---- «хлебные крошки» для поиска причины вылетов ----
   var lastLib = '';
   library.addListener(() {

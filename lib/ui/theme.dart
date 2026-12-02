@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static ThemeData build(Brightness b, ColorScheme? system) {
+  static ThemeData build(Brightness b, ColorScheme? system, {bool amoled = false}) {
     final dark = b == Brightness.dark;
-    final cs = system ??
+    var cs = system ??
         ColorScheme.fromSeed(seedColor: const Color(0xFF7C5CFF), brightness: b).copyWith(
           // Светлая — белая, тёмная — тёмно-серая
           surface: dark ? const Color(0xFF1B1B1D) : Colors.white,
@@ -13,6 +13,17 @@ class AppTheme {
           surfaceContainerHigh: dark ? const Color(0xFF2D2D31) : const Color(0xFFEBEBEE),
           surfaceContainerHighest: dark ? const Color(0xFF363639) : const Color(0xFFE4E4E8),
         );
+    if (dark && amoled) {
+      // AMOLED: чисто чёрный фон, карточки чуть светлее
+      cs = cs.copyWith(
+        surface: Colors.black,
+        surfaceContainerLowest: Colors.black,
+        surfaceContainerLow: const Color(0xFF0A0A0B),
+        surfaceContainer: const Color(0xFF111113),
+        surfaceContainerHigh: const Color(0xFF19191C),
+        surfaceContainerHighest: const Color(0xFF222226),
+      );
+    }
     return ThemeData(
       useMaterial3: true,
       colorScheme: cs,

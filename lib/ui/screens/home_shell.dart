@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
+import '../../core/l10n_extra.dart';
 import '../../state/library_controller.dart';
 import '../../state/player_controller.dart';
 import '../widgets/mini_player.dart';
 import 'playlists_page.dart';
 import 'settings_page.dart';
+import 'streak_page.dart';
 import 'tracks_page.dart';
 
 class HomeShell extends StatefulWidget {
@@ -49,7 +51,10 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      body: IndexedStack(index: _index, children: const [TracksPage(), PlaylistsPage(), SettingsPage()]),
+      body: IndexedStack(
+        index: _index,
+        children: const [TracksPage(), PlaylistsPage(), StreakPage(), SettingsPage()],
+      ),
       bottomNavigationBar: Material(
         color: cs.surfaceContainer,
         clipBehavior: Clip.antiAlias,
@@ -68,6 +73,10 @@ class _HomeShellState extends State<HomeShell> {
                   icon: const Icon(Icons.queue_music_outlined),
                   selectedIcon: const Icon(Icons.queue_music_rounded),
                   label: context.tr('playlists')),
+              NavigationDestination(
+                  icon: const Icon(Icons.local_fire_department_outlined),
+                  selectedIcon: const Icon(Icons.local_fire_department_rounded),
+                  label: context.x('tab_streak')),
               NavigationDestination(
                   icon: const Icon(Icons.settings_outlined),
                   selectedIcon: const Icon(Icons.settings_rounded),

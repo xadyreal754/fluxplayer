@@ -19,7 +19,7 @@ class FluxApp extends StatelessWidget {
         title: 'FluxPlayer',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.build(Brightness.light, s.dynamicColor ? lightDyn : null),
-        darkTheme: AppTheme.build(Brightness.dark, s.dynamicColor ? darkDyn : null),
+        darkTheme: AppTheme.build(Brightness.dark, s.dynamicColor ? darkDyn : null, amoled: s.amoled),
         themeMode: s.darkMode ? ThemeMode.dark : ThemeMode.light,
         locale: Locale(s.language), // смена языка без перезапуска
         supportedLocales: const [Locale('ru'), Locale('en')],

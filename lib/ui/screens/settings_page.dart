@@ -2,9 +2,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/l10n.dart';
+import '../../core/l10n_extra.dart';
 import '../../state/library_controller.dart';
 import '../../state/settings_controller.dart';
-import '../../state/stats_controller.dart';
 import '../widgets/seek_bar.dart';
 
 String sliderName(BuildContext c, SliderStyle s) => c.tr('slider_${s.name}');
@@ -22,12 +22,14 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(title: Text(context.tr('settings'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
         _Section(title: context.tr('appearance'), children: [
-          _Seg<bool>(
-            value: s.darkMode,
-            onChanged: s.setDark,
+          _Seg<int>(
+            value: s.themeIndex,
+            onChanged: s.setThemeIndex,
+            compact: true,
             options: [
-              (false, context.tr('theme_light'), Icons.light_mode_rounded),
-              (true, context.tr('theme_dark'), Icons.dark_mode_rounded),
+              (0, context.tr('theme_light'), Icons.light_mode_rounded),
+              (1, context.tr('theme_dark'), Icons.dark_mode_rounded),
+              (2, context.x('theme_amoled'), Icons.contrast_rounded),
             ],
           ),
           SwitchListTile(
@@ -126,12 +128,6 @@ class SettingsPage extends StatelessWidget {
             value: s.resumeLast,
             onChanged: s.setResumeLast,
           ),
-          ListTile(
-            leading: const Icon(Icons.bar_chart_rounded),
-            title: Text(context.tr('stats')),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsPage())),
-          ),
         ]),
         _Section(title: context.tr('language'), children: [
           _Seg<String>(
@@ -224,7 +220,7 @@ class _Seg<T> extends StatelessWidget {
       );
 }
 
-// ---------- виды слайдера (как на скриншоте) ----------
+// ---------- виды слайдера ----------
 
 class SliderStylePage extends StatelessWidget {
   const SliderStylePage({super.key});
@@ -272,60 +268,6 @@ class SliderStylePage extends StatelessWidget {
               ),
             ),
           ),
-      ]),
-    );
-  }
-}
-
-// ---------- статистика ----------
-
-class StatsPage extends StatelessWidget {
-  const StatsPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final st = context.watch<StatsController>();
-    final cs = Theme.of(context).colorScheme;
-    final best = st.bestDay;
-    String bestText = context.tr('no_data');
-    if (best != null) {
-      final d = best.key.split('-');
-      bestText = context.tr('stat_best_val', {'date': '${d[2]}.${d[1]}.${d[0]}', 'min': best.value[1] ~/ 60});
-    }
-
-    Widget card(IconData icon, String label, String value, {String? sub, bool big = false}) => Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: big ? cs.primaryContainer : cs.surfaceContainer,
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: Row(children: [
-            Icon(icon, size: 30, color: big ? cs.onPrimaryContainer : cs.primary),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: TextStyle(color: big ? cs.onPrimaryContainer : cs.onSurfaceVariant)),
-                Text(value, style: TextStyle(fontSize: big ? 40 : 24, fontWeight: FontWeight.w800,
-                    color: big ? cs.onPrimaryContainer : null)),
-                if (sub != null) Text(sub, style: TextStyle(color: big ? cs.onPrimaryContainer : cs.onSurfaceVariant)),
-              ]),
-            ),
-          ]),
-        );
-
-    return Scaffold(
-      appBar: AppBar(title: Text(context.tr('stats'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-        card(Icons.local_fire_department_rounded, context.tr('stat_streak'), '${st.streak}',
-            sub: context.tr('stat_streak_sub'), big: true),
-        const SizedBox(height: 10),
-        card(Icons.music_note_rounded, context.tr('stat_tracks'), '${st.totalPlays}'),
-        const SizedBox(height: 10),
-        card(Icons.timer_rounded, context.tr('stat_minutes'), '${st.minutes}'),
-        const SizedBox(height: 10),
-        card(Icons.calendar_view_day_rounded, context.tr('stat_avg'), st.avgPerDay.toStringAsFixed(1)),
-        const SizedBox(height: 10),
-        card(Icons.emoji_events_rounded, context.tr('stat_best'), bestText),
       ]),
     );
   }
