@@ -4,7 +4,7 @@
 
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
 ![Material 3](https://img.shields.io/badge/Material_3-FF4081?style=for-the-badge&logo=materialdesign&logoColor=white)
-![Version](https://img.shields.io/badge/Version-1.0-4CAF50?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-1.1-4CAF50?style=for-the-badge)
 ![Author](https://img.shields.io/badge/Author-xadyreal754-9C27B0?style=for-the-badge)
 
 ---
