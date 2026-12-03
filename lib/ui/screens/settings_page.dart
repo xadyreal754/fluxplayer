@@ -143,7 +143,7 @@ class SettingsPage extends StatelessWidget {
               child: Icon(Icons.graphic_eq_rounded, color: cs.onPrimaryContainer),
             ),
             title: const Text('FluxPlayer', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text('${context.tr('version')}: 1.0\n${context.tr('made_by', {'name': 'xadyreal754'})}'),
+            subtitle: Text('${context.tr('version')}: 1.1\n${context.tr('made_by', {'name': 'xadyreal754'})}'),
             isThreeLine: true,
           ),
         ]),
