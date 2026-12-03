@@ -164,12 +164,14 @@ workflows:
                   create("release") {
                       val keyFile = rootProject.file("key.properties")
                       if (keyFile.exists()) {
-                          val props = java.util.Properties()
-                          props.load(java.io.FileInputStream(keyFile))
-                          keyAlias = props["keyAlias"] as String
-                          keyPassword = props["keyPassword"] as String
-                          storeFile = file(props["storeFile"] as String)
-                          storePassword = props["storePassword"] as String
+                          // читаем key.properties вручную (без java.util — в этом блоке `java` это расширение Gradle)
+                          val props = keyFile.readLines()
+                              .filter { it.contains("=") }
+                              .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+                          keyAlias = props["keyAlias"]
+                          keyPassword = props["keyPassword"]
+                          storeFile = file(props["storeFile"]!!)
+                          storePassword = props["storePassword"]
                       }
                   }
               }
